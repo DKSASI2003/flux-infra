@@ -54,7 +54,7 @@ The source-controller fetches Git content and makes a revision available as an a
             └── kustomization.yaml
 ```
 
-Flux bootstrap generates and maintains `clusters/minikube/flux-system/gotk-components.yaml` and `gotk-sync.yaml`. Those generated files are intentionally not checked into this initial checkout and must not be hand-authored. The `flux-system/kustomization.yaml` references them once bootstrap creates them.
+Flux bootstrap generates and maintains `clusters/minikube/flux-system/gotk-components.yaml` and `gotk-sync.yaml`. Those generated files must not be hand-authored. During the initial bootstrap, `flux-system/kustomization.yaml` references only `gotk-components.yaml`, because bootstrap installs the components before it creates `gotk-sync.yaml`. After bootstrap has generated both files, add `gotk-sync.yaml` to that Kustomize resource list and push the change so Flux also reconciles its sync configuration from Git.
 
 ## Prerequisites
 
@@ -86,13 +86,17 @@ flux bootstrap github `
 
 Bootstrap uses your configured GitHub authentication, installs Flux controllers into the cluster, and commits the generated Flux manifests and synchronization configuration to the repository. It configures Flux to watch the repository's `main` branch at `clusters/minikube`. The command does not require credentials to be stored in Git.
 
-After bootstrap, update the local checkout to obtain Flux's generated files:
+After bootstrap completes, update the local checkout to obtain Flux's generated files:
 
 ```powershell
 git pull --ff-only origin main
 ```
 
-If bootstrap was run from a different checkout or machine, pull the resulting commit here before making further changes. Do not replace `gotk-components.yaml` or `gotk-sync.yaml` with manually written manifests.
+If bootstrap was run from a different checkout or machine, pull the resulting commit here before making further changes. Then add `- ./gotk-sync.yaml` to `clusters/minikube/flux-system/kustomization.yaml`, commit, and push it. Do not replace `gotk-components.yaml` or `gotk-sync.yaml` with manually written manifests.
+
+### Recover from a bootstrap stopped during component installation
+
+If bootstrap committed `gotk-components.yaml` but stopped with an error that `gotk-sync.yaml` is missing, the components commit is still on GitHub. Pull it, ensure `clusters/minikube/flux-system/kustomization.yaml` lists only `gotk-components.yaml`, push that correction, and rerun the same bootstrap command. Bootstrap can then install the components and generate the sync file. Once the command completes, pull its generated files and add `gotk-sync.yaml` to the Kustomize resource list as described above.
 
 ### What bootstrap creates
 
@@ -102,7 +106,7 @@ If bootstrap was run from a different checkout or machine, pull the resulting co
 - **GitRepository:** tells source-controller which Git repository, branch, and authentication configuration to fetch. source-controller produces an artifact from the fetched revision.
 - **Flux Kustomization:** tells kustomize-controller which path in a source artifact to build and reconcile.
 
-The nested `clusters/minikube/flux-system/kustomization.yaml` includes the generated components and sync resources. The cluster-root Kustomize configuration includes that directory along with `apps.yaml`. This keeps Flux's own installation and sync configuration declarative and version-controlled: Flux reconciles its controller manifests from Git as well as managing application state from Git.
+The nested `clusters/minikube/flux-system/kustomization.yaml` includes the generated components and, after bootstrap completes, the generated sync resources. The cluster-root Kustomize configuration includes that directory along with `apps.yaml`. This keeps Flux's own installation and sync configuration declarative and version-controlled: Flux reconciles its controller manifests from Git as well as managing application state from Git.
 
 ## NGINX reconciliation settings
 
