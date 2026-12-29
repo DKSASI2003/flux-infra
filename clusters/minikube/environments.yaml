@@ -28,6 +28,8 @@ spec:
   path: ./apps/podinfo-envs/staging
   prune: true
   wait: true
+  dependsOn:
+    - name: podinfo-dev
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
@@ -43,3 +45,5 @@ spec:
   path: ./apps/podinfo-envs/prod
   prune: true
   wait: true
+  dependsOn:
+    - name: podinfo-staging
