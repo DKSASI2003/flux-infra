@@ -22,6 +22,10 @@ spec:
 
   upgrade:
     cleanupOnFail: true
+    remediation:
+      retries: 2
+      strategy: rollback
+      remediateLastFailure: true
 
   values:
     replicaCount: 3
