@@ -12,7 +12,7 @@ spec:
   chart:
     spec:
       chart: podinfo
-      version: "6.17.0"
+      version: "7.1.0"S
       sourceRef:
         kind: HelmRepository
         name: podinfo
@@ -23,6 +23,10 @@ spec:
 
   upgrade:
     cleanupOnFail: true
+    remediation:
+      retries: 2
+      strategy: rollback
+      remediateLastFailure: true
 
   values:
     replicaCount: 1
