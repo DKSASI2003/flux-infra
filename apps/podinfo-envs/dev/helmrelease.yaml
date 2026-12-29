@@ -12,7 +12,7 @@ spec:
   chart:
     spec:
       chart: podinfo
-      version: "7.1.0"S
+      version: "7.1.0"
       sourceRef:
         kind: HelmRepository
         name: podinfo
